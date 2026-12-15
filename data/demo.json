@@ -1,0 +1,35 @@
+{
+  "link": {"capacity_mbps": 80, "efficiency": 0.75, "setup_s": 10},
+  "requests": [
+    {
+      "id": "R01", "version": "Desk 1.0", "kind": "release",
+      "priority": "normal", "arrival": "2026-11-18T09:00:00Z", "size_mb": 300,
+      "license_ok": true, "integrity_ok": true
+    },
+    {
+      "id": "R02", "version": "Core 2.4.1", "kind": "update",
+      "priority": "urgent", "arrival": "2026-11-18T09:01:00Z", "size_mb": 600,
+      "license_ok": true, "integrity_ok": true
+    },
+    {
+      "id": "R03", "version": "Maps 4.0", "kind": "release",
+      "priority": "urgent", "arrival": "2026-11-18T09:02:00Z", "size_mb": 750,
+      "license_ok": false, "integrity_ok": true
+    },
+    {
+      "id": "R04", "version": "Desk 1.0.1", "kind": "update",
+      "priority": "normal", "arrival": "2026-11-18T09:03:00Z", "size_mb": 450,
+      "license_ok": true, "integrity_ok": false
+    },
+    {
+      "id": "R05", "version": "View 3.2.1", "kind": "update",
+      "priority": "urgent", "arrival": "2026-11-18T09:04:00Z", "size_mb": 150,
+      "license_ok": true, "integrity_ok": true
+    },
+    {
+      "id": "R06", "version": "Tools 5.0", "kind": "release",
+      "priority": "planned", "arrival": "2026-11-18T09:05:00Z", "size_mb": 900,
+      "license_ok": true, "integrity_ok": true
+    }
+  ]
+}
