@@ -1,0 +1,43 @@
+---
+- name: Подготовить локальную копию планировщика
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    stage: "{{ playbook_dir }}/../build/stage"
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Создать каталог данных
+      ansible.builtin.file:
+        path: "{{ stage }}/data"
+        state: directory
+        mode: "0755"
+
+    - name: Скопировать код, схему и заявки
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../{{ item }}"
+        dest: "{{ stage }}/{{ item }}"
+        mode: "0644"
+      loop:
+        - release_queue.py
+        - schema.sql
+        - data/demo.json
+
+    - name: Проверить расчёт из подготовленного каталога
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - release_queue.py
+          - --input
+          - data/demo.json
+          - --db
+          - ":memory:"
+        chdir: "{{ stage }}"
+      register: demo
+      changed_when: false
+
+    - name: Проверить порядок и конец окна
+      ansible.builtin.assert:
+        that:
+          - (demo.stdout | from_json).total_s == 300
+          - ((demo.stdout | from_json).queue | map(attribute='id') | list) == ['R02', 'R05', 'R01', 'R06']
