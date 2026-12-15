@@ -15,10 +15,13 @@ INSERT INTO cards VALUES
     ('R06', 'planned', '09:05:00', 900, TRUE,  TRUE);
 
 CREATE TEMP VIEW eligible AS
+-- В примере скорость целая (60 Мбит/с). Для целых a и b > 0
+-- округление a / b вверх равно целочисленному (a + b - 1) / b.
+WITH channel AS (SELECT 80 * 75 / 100 AS rate, 10 AS setup_s)
 SELECT id, arrival,
        CASE priority WHEN 'urgent' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END AS priority_rank,
-       10 + CAST(ceil(8.0 * size_mb / (80 * 0.75)) AS INTEGER) AS duration_s
-FROM cards
+       setup_s + (8 * size_mb + rate - 1) / rate AS duration_s
+FROM cards CROSS JOIN channel
 WHERE license_ok AND integrity_ok;
 
 SELECT id, duration_s, sum(duration_s) OVER
