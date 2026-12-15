@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 from release_queue import plan, read_input  # noqa: E402
 
 HOST = "127.0.0.1"
+PROXY_PORT = 18080
 
 
 @contextmanager
@@ -64,6 +65,31 @@ def read_plan(port, expected):
         conn.close()
 
 
+def wait_for_nginx(proc, port=PROXY_PORT, timeout=10):
+    """Дождаться ответа nginx, не отправляя запросов в очередь обработчиков."""
+    deadline = time.monotonic() + timeout
+    last_error = None
+    while time.monotonic() < deadline:
+        code = proc.poll()
+        if code is not None:
+            raise RuntimeError(f"nginx завершился при запуске с кодом {code}")
+        conn = http.client.HTTPConnection(HOST, port, timeout=0.5)
+        try:
+            conn.request("GET", "/ready")
+            status = conn.getresponse().status
+            if status == 204:
+                return
+            raise RuntimeError(f"nginx /ready вернул HTTP {status}, ожидался 204")
+        except (OSError, http.client.HTTPException) as exc:
+            last_error = exc
+        finally:
+            conn.close()
+        time.sleep(0.1)
+    raise TimeoutError(
+        f"nginx не ответил на http://{HOST}:{port}/ready за {timeout} с"
+    ) from last_error
+
+
 @contextmanager
 def proxy():
     binary = shutil.which("nginx")
@@ -74,14 +100,7 @@ def proxy():
         subprocess.run(command + ["-t"], check=True)
         proc = subprocess.Popen(command + ["-g", "daemon off;"])
         try:
-            for _ in range(60):
-                if proc.poll() is not None:
-                    raise RuntimeError("nginx завершился при запуске")
-                if (Path(folder) / "nginx.pid").exists():
-                    break
-                time.sleep(0.1)
-            else:
-                raise TimeoutError("nginx не запустился")
+            wait_for_nginx(proc)
             yield
         finally:
             if proc.poll() is None:
@@ -110,13 +129,13 @@ def main():
                     raise RuntimeError("Неверный идентификатор обработчика")
             return
         stack.enter_context(proxy())
-        before = [read_plan(18080, result) for _ in range(4)]
+        before = [read_plan(PROXY_PORT, result) for _ in range(4)]
         if (set(before) != {f"{HOST}:18081", f"{HOST}:18082"}
                 or any(a == b for a, b in zip(before, before[1:]))):
             raise RuntimeError("Обработчики не чередуются")
         first.close()
         print("Stopped 127.0.0.1:18081")
-        after = [read_plan(18080, result) for _ in range(4)]
+        after = [read_plan(PROXY_PORT, result) for _ in range(4)]
         if after != [f"{HOST}:18082"] * 4:
             raise RuntimeError("Ошибка переключения на второй обработчик")
 
