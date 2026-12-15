@@ -1,0 +1,18 @@
+test_backup_survives_reopen (test_release_queue.QueueTest.test_backup_survives_reopen) ... ok
+test_both_reasons_are_saved (test_release_queue.QueueTest.test_both_reasons_are_saved) ... ok
+test_changed_capacity_creates_new_snapshot (test_release_queue.QueueTest.test_changed_capacity_creates_new_snapshot) ... ok
+test_command_line_success_and_bad_input (test_release_queue.QueueTest.test_command_line_success_and_bad_input) ... ok
+test_demo_matches_schedule (test_release_queue.QueueTest.test_demo_matches_schedule) ... ok
+test_each_transfer_rounds_up (test_release_queue.QueueTest.test_each_transfer_rounds_up) ... ok
+test_empty_or_all_blocked (test_release_queue.QueueTest.test_empty_or_all_blocked) ... ok
+test_invalid_link (test_release_queue.QueueTest.test_invalid_link) ... ok
+test_invalid_requests_and_duplicate_ids (test_release_queue.QueueTest.test_invalid_requests_and_duplicate_ids) ... ok
+test_license_approval_moves_r03_between_urgent_updates (test_release_queue.QueueTest.test_license_approval_moves_r03_between_urgent_updates) ... ok
+test_reimport_in_different_order_is_idempotent (test_release_queue.QueueTest.test_reimport_in_different_order_is_idempotent) ... ok
+test_rollback_after_partial_insert (test_release_queue.QueueTest.test_rollback_after_partial_insert) ... ok
+test_tied_arrival_resolved_by_id (test_release_queue.QueueTest.test_tied_arrival_resolved_by_id) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.181s
+
+OK

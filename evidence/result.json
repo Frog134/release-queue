@@ -1,0 +1,62 @@
+{
+  "snapshot": "747f98409c3d2f5b17f1f653cb875971dc53007a3f46ada2aab80bb5e499aedd",
+  "policy": "priority-fifo-v1",
+  "effective_mbps": 60.0,
+  "queue": [
+    {
+      "position": 1,
+      "id": "R02",
+      "version": "Core 2.4.1",
+      "kind": "update",
+      "priority": "urgent",
+      "start_s": 0,
+      "duration_s": 90,
+      "finish_s": 90
+    },
+    {
+      "position": 2,
+      "id": "R05",
+      "version": "View 3.2.1",
+      "kind": "update",
+      "priority": "urgent",
+      "start_s": 90,
+      "duration_s": 30,
+      "finish_s": 120
+    },
+    {
+      "position": 3,
+      "id": "R01",
+      "version": "Desk 1.0",
+      "kind": "release",
+      "priority": "normal",
+      "start_s": 120,
+      "duration_s": 50,
+      "finish_s": 170
+    },
+    {
+      "position": 4,
+      "id": "R06",
+      "version": "Tools 5.0",
+      "kind": "release",
+      "priority": "planned",
+      "start_s": 170,
+      "duration_s": 130,
+      "finish_s": 300
+    }
+  ],
+  "holds": [
+    {
+      "id": "R03",
+      "reasons": [
+        "license_unconfirmed"
+      ]
+    },
+    {
+      "id": "R04",
+      "reasons": [
+        "integrity_unconfirmed"
+      ]
+    }
+  ],
+  "total_s": 300
+}

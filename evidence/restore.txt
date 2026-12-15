@@ -1,0 +1,10 @@
+integrity_check: ok
+foreign_key_check: 0 errors
+snapshot: 747f98409c3d2f5b17f1f653cb875971dc53007a3f46ada2aab80bb5e499aedd
+position id start_s finish_s
+1 R02 0 90
+2 R05 90 120
+3 R01 120 170
+4 R06 170 300
+before_reimport snapshot=1 request=6 slot=4 hold=2
+after_reimport snapshot=1 request=6 slot=4 hold=2

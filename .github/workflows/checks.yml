@@ -1,0 +1,75 @@
+name: Проверка планировщика
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Python 3.12 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Тесты, демонстрация и восстановление SQLite
+        run: python -X utf8 scripts/verify.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: protocols-${{ matrix.os }}
+          path: build/*
+
+  integration:
+    name: PostgreSQL 18, Docker, Ansible и nginx
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Установить инструменты на временную машину
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client nginx
+          python -m pip install 'ansible-core>=2.18,<2.21'
+          mkdir -p build
+      - name: Временная база PostgreSQL и независимый расчёт
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PGHOST=127.0.0.1 PGPORT=55432 PGUSER=postgres PGDATABASE=postgres
+          export PGPASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$PGPASSWORD"
+          export POSTGRES_PASSWORD="$PGPASSWORD"
+          cid=$(docker run --rm -d -e POSTGRES_PASSWORD -p 127.0.0.1:55432:5432 postgres:18-alpine)
+          trap 'docker stop "$cid" >/dev/null' EXIT
+          for i in {1..60}; do
+            if pg_isready -q && psql -X -w -Atc "SELECT 1" >/dev/null; then break; fi
+            sleep 1
+          done
+          psql -X -w -Atc "SHOW server_version" | tee build/postgres.txt
+          python scripts/check_sql.py postgres | tee -a build/postgres.txt
+      - name: Проверить Ansible, Docker и переключение nginx
+        run: sh deploy/exercise.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: protocols-integration
+          path: |
+            build/*.txt
+            build/*.json

@@ -1,0 +1,7 @@
+Engine: SQLite 3.55.0
+id duration_s finish_s
+R02 90 90
+R05 30 120
+R01 50 170
+R06 130 300
+Matches Python: OK
